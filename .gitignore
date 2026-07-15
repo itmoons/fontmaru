@@ -1,1 +1,15 @@
-node_modules
+node_modules/
+dist/
+*.tsbuildinfo
+
+.env
+.env.*
+!.env.example
+!services/font-worker/.env.example
+
+services/font-worker/.venv/
+**/__pycache__/
+.pytest_cache/
+services/font-worker/worker.*.log
+tmp/
+output/

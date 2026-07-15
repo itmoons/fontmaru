@@ -2,7 +2,9 @@ from pydantic import AliasChoices,Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     supabase_url: str
-    supabase_service_role_key: str
+    supabase_service_role_key: str = Field(
+        validation_alias=AliasChoices("SUPABASE_SECRET_KEY", "SUPABASE_SERVICE_ROLE_KEY")
+    )
     font_worker_id: str = "font-worker-local"
     font_worker_poll_interval: float = 1.0
     font_worker_temp_dir: str = "/tmp/fontmaru"

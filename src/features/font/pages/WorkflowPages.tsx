@@ -310,7 +310,7 @@ export function GeneratePage() {
       );
       if (invokeError) throw invokeError;
       if (!data?.jobId) throw new Error("생성 작업 번호를 받지 못했습니다.");
-      const started = await wakeFontWorker(data.jobId);
+      const startedPromise = wakeFontWorker(data.jobId);
       setJob({
         id: data.jobId,
         status: data.status,
@@ -318,9 +318,11 @@ export function GeneratePage() {
         current_step: "uploaded",
         error_message: null,
       });
-      if (!started) {
-        setError("작업은 등록됐지만 생성 서버를 바로 시작하지 못했습니다. 연결 상태를 다시 확인해 주세요.");
-      }
+      void startedPromise.then((started) => {
+        if (!started) {
+          setError("작업은 등록됐지만 생성 서버를 바로 시작하지 못했습니다. 연결 상태를 다시 확인해 주세요.");
+        }
+      });
     } catch (caught) {
       console.error(caught);
       setError(caught instanceof Error ? caught.message : "생성 작업을 등록하지 못했습니다.");

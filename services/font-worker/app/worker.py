@@ -3,7 +3,7 @@ from datetime import datetime,timezone
 from pathlib import Path
 from supabase import create_client,Client
 from .config import Settings
-from .local_client import request_local_font
+from .local_endpoint import LocalFontRequest,generate_local_font
 from .source_pipeline import extract_template_pdf,extract_template_page,image_bytes_to_mask,render_strokes
 from .contextual_jamo_engine import build_contextual_override
 from .image_processing import analyze_mask_quality
@@ -28,9 +28,7 @@ class FontWorker:
             weight_class=normalize_weight_class(style.weight)
             rows=self.db.table("glyph_inputs").select("character,unicode_value,image_path,stroke_data,vector_data,glyph_metrics").eq("project_id",project["id"]).execute().data
             payload=JobPayload.model_validate(job.get("input_metadata") or {});sources=[SourceGlyph(**row) for row in rows]
-            endpoint=self.settings.local_font_endpoint
-            if not endpoint.startswith(("http://127.0.0.1","http://localhost")):raise RuntimeError("EXTERNAL_ENDPOINT_FORBIDDEN")
-            if endpoint.startswith(("http://127.0.0.1","http://localhost")):
+            if True:
                 self.stage(jid,"uploaded",5,"업로드 파일을 확인하고 있어요")
                 output_dir=Path(self.settings.font_worker_temp_dir)/jid;output_dir.mkdir(parents=True,exist_ok=True);masks={};metrics={}
                 pages=self.db.table("font_source_pages").select("page_number,storage_path,mime_type").eq("project_id",project["id"]).order("page_number").execute().data
@@ -66,7 +64,7 @@ class FontWorker:
                 except ValueError as coverage_error:
                     raise RuntimeError(f"INSUFFICIENT_COMPONENT_COVERAGE:{coverage_error}") from coverage_error
                 self.stage(jid,"composing_hangul",72,"한글 글자를 조합하고 있어요")
-                result=request_local_font(endpoint,output_dir=output_dir,family_name=project["display_name"],postscript_name=project["internal_name"],requested_formats=payload.requestedFormats,override_font_path=override_path,weight_class=weight_class)
+                result=generate_local_font(LocalFontRequest(output_dir=str(output_dir),family_name=project["display_name"],postscript_name=project["internal_name"],requested_formats=payload.requestedFormats,override_font_path=str(override_path),weight_class=weight_class),Path(self.settings.local_base_font_path))
                 self.stage(jid,"building_font",84,"폰트 파일을 만들고 있어요");paths={}
                 for format_name,file_path in result.files.items():
                     storage_path=f'{project["user_id"]}/{project["id"]}/builds/{jid}/{Path(file_path).name}'

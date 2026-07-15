@@ -1,0 +1,5 @@
+import { supabase } from "../../../supabase";
+import type { FontGlyph } from "../types/font";
+export async function listGlyphs(projectId:string){ if(!supabase) return []; const {data,error}=await supabase.from("font_glyphs").select("*").eq("project_id",projectId).order("character_index"); if(error) throw error; return data as FontGlyph[]; }
+export async function saveDrawnGlyph(projectId:string, glyph:FontGlyph, blob:Blob){ if(!supabase) throw new Error("Supabase 환경변수가 필요합니다."); const {data:{user}}=await supabase.auth.getUser(); if(!user) throw new Error("로그인이 필요합니다."); const path=`${user.id}/${projectId}/drawn-glyphs/${glyph.unicode_value}-${crypto.randomUUID()}.png`; const uploaded=await supabase.storage.from("font-projects").upload(path,blob,{contentType:"image/png"}); if(uploaded.error) throw uploaded.error; const {error}=await supabase.from("font_glyphs").update({source_storage_path:path,status:"uploaded",updated_at:new Date().toISOString()}).eq("id",glyph.id); if(error) throw error; }
+

@@ -1,0 +1,16 @@
+.studio-progress b {
+  display: inline-block;
+  margin: 5px 0 12px;
+}
+
+.studio-progress small {
+  float: right;
+  margin-top: 7px;
+  color: #398657;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.studio-progress > div {
+  clear: both;
+}

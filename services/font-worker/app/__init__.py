@@ -1,0 +1,1 @@
+"""Fontmaru generation worker."""

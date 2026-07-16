@@ -1,0 +1,14 @@
+.env
+.env.*
+node_modules/
+dist/
+*.tsbuildinfo
+
+services/font-worker/.venv/
+services/font-worker/.pytest_cache/
+services/font-worker/tests/
+**/__pycache__/
+services/font-worker/worker.*.log
+
+tmp/
+output/

@@ -18,12 +18,7 @@
       "functions": {
         "app/main.py": {
           "maxDuration": 300,
-          "excludeFiles": [
-            ".venv/**",
-            "tests/**",
-            "**/__pycache__/**",
-            "worker.*.log"
-          ]
+          "excludeFiles": "{.venv/**,tests/**,**/__pycache__/**,worker.*.log}"
         }
       }
     }
